@@ -53,7 +53,7 @@ func (r Try[T]) Get[_ Phantom[T]]() T {
 	if r.err == nil {
 		panic(Error(http.StatusNotAcceptable, "Try not initialized correctly"))
 	}
-	panic(ErrTryNotFailed)
+	panic(r.err)
 }
 
 func (r Try[T]) Unapply() (T, error) {
