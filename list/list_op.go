@@ -1,7 +1,7 @@
 package list
 
 import (
-	"sort"
+	"slices"
 
 	"github.com/csgura/fp"
 	"github.com/csgura/fp/as"
@@ -636,18 +636,9 @@ func RangeClosed(from, inclusive int) fp.List[int] {
 	})
 }
 
-type seqSorter[T any] struct {
-	seq fp.Seq[T]
-	ord fp.Ord[T]
-}
-
-func (p *seqSorter[T]) Len() int           { return len(p.seq) }
-func (p *seqSorter[T]) Less(i, j int) bool { return p.ord.Less(p.seq[i], p.seq[j]) }
-func (p *seqSorter[T]) Swap(i, j int)      { p.seq[i], p.seq[j] = p.seq[j], p.seq[i] }
-
 func Sort[T any](r fp.List[T], ord fp.Ord[T]) fp.Seq[T] {
 	s := r.ToSeq()
-	sort.Sort(&seqSorter[T]{s, ord})
+	slices.SortStableFunc(s, ord.Compare)
 	return s
 }
 

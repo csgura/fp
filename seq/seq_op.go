@@ -1,7 +1,7 @@
 package seq
 
 import (
-	"sort"
+	"slices"
 
 	"github.com/csgura/fp"
 	"github.com/csgura/fp/immutable"
@@ -400,18 +400,9 @@ func ToGoSet[V comparable](s fp.Seq[V]) mutable.Set[V] {
 	return ret
 }
 
-type seqSorter[T any] struct {
-	seq fp.Seq[T]
-	ord fp.Ord[T]
-}
-
-func (p *seqSorter[T]) Len() int           { return len(p.seq) }
-func (p *seqSorter[T]) Less(i, j int) bool { return p.ord.Less(p.seq[i], p.seq[j]) }
-func (p *seqSorter[T]) Swap(i, j int)      { p.seq[i], p.seq[j] = p.seq[j], p.seq[i] }
-
 func Sort[T any](r fp.Seq[T], ord fp.Ord[T]) fp.Seq[T] {
 	ns := r.Concat(nil)
-	sort.Sort(&seqSorter[T]{ns, ord})
+	slices.SortStableFunc(ns, ord.Compare)
 	return ns
 }
 

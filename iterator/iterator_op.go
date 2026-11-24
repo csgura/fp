@@ -3,7 +3,7 @@ package iterator
 
 import (
 	"iter"
-	"sort"
+	"slices"
 	"sync"
 
 	"github.com/csgura/fp"
@@ -633,18 +633,9 @@ func PartitionEithers[L, R any](r fp.Iterator[fp.Either[L, R]]) (fp.Iterator[L],
 	return Map(left.Filter(xtr.IsLeft), xtr.Left), Map(right.Filter(xtr.IsRight), xtr.Get)
 }
 
-type seqSorter[T any] struct {
-	seq fp.Seq[T]
-	ord fp.Ord[T]
-}
-
-func (p *seqSorter[T]) Len() int           { return len(p.seq) }
-func (p *seqSorter[T]) Less(i, j int) bool { return p.ord.Less(p.seq[i], p.seq[j]) }
-func (p *seqSorter[T]) Swap(i, j int)      { p.seq[i], p.seq[j] = p.seq[j], p.seq[i] }
-
 func Sort[T any](r fp.Iterator[T], ord fp.Ord[T]) fp.Seq[T] {
 	s := r.ToSeq()
-	sort.Sort(&seqSorter[T]{s, ord})
+	slices.SortStableFunc(s, ord.Compare)
 	return s
 }
 

@@ -1,7 +1,7 @@
 package slice
 
 import (
-	"sort"
+	"slices"
 
 	"github.com/csgura/fp"
 	"github.com/csgura/fp/immutable"
@@ -384,7 +384,7 @@ func (p *seqSorter[T]) Swap(i, j int)      { p.seq[i], p.seq[j] = p.seq[j], p.se
 
 func Sort[T any](r fp.Slice[T], ord fp.Ord[T]) fp.Slice[T] {
 	ns := Concat(r, nil)
-	sort.Sort(&seqSorter[T]{ns, ord})
+	slices.SortStableFunc(ns, ord.Compare)
 	return ns
 }
 
