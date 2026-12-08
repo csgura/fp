@@ -279,10 +279,45 @@ var ErrOptionEmpty = Error(http.StatusNotFound, "Option.empty")
 var ErrTryNotFailed = Error(http.StatusBadRequest, "Success.failed not supported")
 var ErrFutureNotFailed = Error(http.StatusBadRequest, "Future.Failed not completed with a error")
 
+type errorCodeWithStack struct {
+	errorCode
+}
+
+func (r *errorCodeWithStack) Stack() []byte {
+	return r.stack
+}
+
 type errorCode struct {
 	code    int
+	title   string
 	message string
 	cause   error
+	stack   []byte
+}
+
+// CaptureStack implements [ErrorCode].
+func (r errorCode) CaptureStack() ErrorCode {
+	if r.stack != nil {
+		return &errorCodeWithStack{r}
+	}
+
+	r.stack = debug.Stack()
+	return &errorCodeWithStack{r}
+}
+
+// WithStack implements [ErrorCode].
+func (r errorCode) WithStack(stack []byte) ErrorCode {
+	r.stack = debug.Stack()
+	return &errorCodeWithStack{r}
+}
+
+// WithTitle implements [ErrorCode].
+func (r errorCode) WithTitle(title string) ErrorCode {
+	r.title = title
+	if r.stack != nil {
+		return &errorCodeWithStack{r}
+	}
+	return &r
 }
 
 func (r *errorCode) Error() string {
@@ -298,10 +333,22 @@ func (e *errorCode) StatusCode() int {
 }
 
 func (e *errorCode) ErrorTitle() string {
+	if e.title != "" {
+		return e.title
+	}
 	return http.StatusText(e.code)
 }
 
-func Error(code int, fmtStr string, args ...any) error {
+type ErrorCode interface {
+	error
+	StatusCode() int
+	ErrorTitle() string
+	WithTitle(title string) ErrorCode
+	CaptureStack() ErrorCode
+	WithStack(stack []byte) ErrorCode
+}
+
+func Error(code int, fmtStr string, args ...any) ErrorCode {
 
 	var cause error = nil
 
