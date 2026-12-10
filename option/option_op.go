@@ -93,6 +93,17 @@ func Of[T any](v T) fp.Option[T] {
 	return Some(v)
 }
 
+func InstanceOf[T any](v any) fp.Option[T] {
+	if v == nil {
+		return None[T]()
+	}
+
+	if t, ok := v.(T); ok {
+		return Some(t)
+	}
+	return None[T]()
+}
+
 func NonZero[T comparable](t T) fp.Option[T] {
 	if t == fp.Zero[T]() {
 		return None[T]()
