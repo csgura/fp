@@ -55,6 +55,15 @@ func FilterMapKey[KA, KB, V any](s fp.Slice[fp.Tuple2[KA, V]], f func(KA) fp.Opt
 	})
 }
 
+func FindMap[K comparable, V any](m fp.Slice[fp.Tuple2[K, V]], k K) fp.Option[V] {
+	for _, v := range m {
+		if v.I1 == k {
+			return fp.Some(v.I2)
+		}
+	}
+	return fp.None[V]()
+}
+
 func MapValue[K, VA, VB any](s fp.Slice[fp.Tuple2[K, VA]], f func(VA) VB) fp.Slice[fp.Tuple2[K, VB]] {
 	return Map(s, func(v fp.Tuple2[K, VA]) fp.Tuple2[K, VB] {
 		return fp.Tuple2[K, VB]{
